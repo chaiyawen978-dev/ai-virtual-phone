@@ -82,3 +82,9 @@
 .gs-edit button{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--gs-line);background:var(--gs-silver);color:var(--gs-text);font-size:13px!important;font-weight:600;white-space:nowrap}
 .gs-edit .gs-ok{background:linear-gradient(180deg,#3a3d44,#22242a);color:#fff;border-color:#1f2126}
 .gs-mes-btn span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-cat{font-size:11.5px;color:#6b7079;border:1px solid var(--gs-line);border-radius:7px;padding:1px 7px;white-space:nowrap;margin-left:5px;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.gs-cats{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;flex:none;scrollbar-width:none}
+.gs-cats::-webkit-scrollbar{display:none}
+.gs-ct{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--gs-line);background:#fff;color:#4a4e56;font-size:13px!important;font-weight:550;white-space:nowrap}
+.gs-ct i{font-style:normal;color:var(--gs-sub);font-size:12px;margin-left:2px}
+.gs-ct.on{background:#2b2e34;color:#fff;border-color:#2b2e34}.gs-ct.on i{color:#c9ccd3}

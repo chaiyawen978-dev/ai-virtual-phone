@@ -1,9 +1,12 @@
 // 开场白切换 · SillyTavern / TauriTavern 前端扩展
 // 列出角色全部开场白（编号 + 自动标题 + 预览），点哪个跳哪个；可给每个开场白改名（按角色保存）。
 const MODULE = 'greetswitch';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const NAME = '开场白切换';
 const CHANGELOG = [
+    '1.1.0：开场白里写的标题和分类会自动认出来，比如 <!-- title:第一次在生日大屏上看见你 --> <!-- category: 爱豆 -->',
+    '也认：标题/分类 中文写法、全角冒号、写在同一行（title:xx | category:xx）、{{// title:xx}} 这种不显示的注释',
+    '有分类时列表上方出现分类标签：全部 / 各个分类 / 未分类，点一下只看这一类',
     '全新扩展「开场白切换」（从「世界书跟随」里拆出来单独做）',
     '每个开场白都标清楚：「开场白 1（主开场白）」「开场白 2」…，再加一句从正文自动提取的小标题和两行预览',
     '正在用的那个标「当前」',
@@ -61,6 +64,32 @@ function autoTitle(t) {
 }
 const preview = t => clean(t).replace(/\s+/g, ' ').trim().slice(0, 160);
 
+/* ---------------- 开场白里写的标题 / 分类 ----------------
+   认这些写法（大小写、全角半角冒号、等号都行）：
+   <!-- title:标题 -->            <!-- category: 分类 -->
+   <!-- 标题：xx -->               <!-- 分类：xx -->
+   <!-- title:xx | category:xx -->（一行里写两个，用 | ; ，或换行隔开）
+   {{// title:xx }}               {{// category:xx }}（酒馆注释，聊天里不显示）
+   标题的别名：title 标题 名称 name 题目；分类的别名：category cat 分类 类别 分组 group tag 标签 */
+const TITLE_KEYS = ['title', '标题', '名称', 'name', '题目'];
+const CAT_KEYS = ['category', 'cat', '分类', '类别', '分组', 'group', 'tag', '标签'];
+function meta(raw) {
+    const out = { title: '', cat: '' };
+    const s = String(raw ?? '');
+    const blocks = [...s.matchAll(/<!--([\s\S]*?)-->/g), ...s.matchAll(/\{\{\s*\/\/([\s\S]*?)\}\}/g)].map(m => m[1]);
+    for (const b of blocks) {
+        for (const part of b.split(/[|;；\n]|，(?=\s*[\p{L}]+\s*[:：=])/u)) {
+            const m = part.match(/^\s*([\p{L}_]+)\s*[:：=]\s*([\s\S]*?)\s*$/u);
+            if (!m) continue;
+            const k = m[1].toLowerCase(), v = m[2].trim();
+            if (!v) continue;
+            if (!out.title && TITLE_KEYS.includes(k)) out.title = v.slice(0, 60);
+            else if (!out.cat && CAT_KEYS.includes(k)) out.cat = v.slice(0, 30);
+        }
+    }
+    return out;
+}
+
 /* ---------------- 开场白数据 ---------------- */
 function curChar() {
     const c = ctx();
@@ -88,7 +117,10 @@ function greetings() {
         list = raw.length ? raw.map(sub) : [m0.mes];
         cur = Math.max(0, list.indexOf(m0.mes));
     }
-    return { m0, list, cur, key: ch?.avatar || ('name:' + (m0.name || '')), name: ch?.name || m0.name || '' };
+    // 原文（没替换宏之前）用来认 {{// title:xx}}
+    const rawAll = ch ? [ch.first_mes ?? ch.data?.first_mes, ...((ch.data?.alternate_greetings) || [])].filter(x => x != null && String(x).trim()) : [];
+    const metas = list.map((t, i) => { const a = meta(t), b = rawAll.length === list.length ? meta(rawAll[i]) : { title: '', cat: '' }; return { title: a.title || b.title, cat: a.cat || b.cat }; });
+    return { m0, list, cur, metas, key: ch?.avatar || ('name:' + (m0.name || '')), name: ch?.name || m0.name || '' };
 }
 const numLabel = i => i === 0 ? '开场白 1（主开场白）' : `开场白 ${i + 1}`;
 function customLabel(key, i) { return S().labels[key]?.[i] || ''; }
@@ -100,7 +132,7 @@ function setLabel(key, i, v) {
     if (!Object.keys(s.labels[key]).length) delete s.labels[key];
     save();
 }
-const shortName = (g, i) => customLabel(g.key, i) || numLabel(i);
+const shortName = (g, i) => customLabel(g.key, i) || g.metas?.[i]?.title || numLabel(i);
 
 async function jumpGreeting(i) {
     const c = ctx();
@@ -137,14 +169,23 @@ async function jumpGreeting(i) {
 }
 
 /* ---------------- 列表弹层 ---------------- */
+// 分类标签：全部 / 各分类（按出现顺序）/ 未分类
+function catChips(g) {
+    const cats = []; let none = 0;
+    g.metas.forEach(m => { if (m.cat) { if (!cats.includes(m.cat)) cats.push(m.cat); } else none++; });
+    if (!cats.length) return '';
+    const n = c => g.metas.filter(m => m.cat === c).length;
+    return `<div class="gs-cats"><button type="button" class="gs-ct on" data-cat="*">全部 <i>${g.list.length}</i></button>${cats.map(c => `<button type="button" class="gs-ct" data-cat="${esc(c)}">${esc(c)} <i>${n(c)}</i></button>`).join('')}${none ? `<button type="button" class="gs-ct" data-cat="">未分类 <i>${none}</i></button>` : ''}</div>`;
+}
 function itemHTML(g, t, i) {
-    const lab = customLabel(g.key, i);
+    const lab = customLabel(g.key, i) || g.metas?.[i]?.title || '';
     const title = autoTitle(t) || '（空白开场白）';
+    const cat = g.metas?.[i]?.cat || '';
     return `
-      <div class="gs-item ${i === g.cur ? 'cur' : ''}" data-i="${i}">
+      <div class="gs-item ${i === g.cur ? 'cur' : ''}" data-i="${i}" data-cat="${esc(cat)}">
         <div class="gs-num">${i + 1}</div>
         <div class="gs-main">
-          <div class="gs-top"><span class="gs-tag ${i === 0 ? 'main' : ''}">${numLabel(i)}</span>${i === g.cur ? `<em class="gs-cur">${ICON.check}当前</em>` : ''}
+          <div class="gs-top"><span class="gs-tag ${i === 0 ? 'main' : ''}">${numLabel(i)}</span>${cat ? `<span class="gs-cat">${esc(cat)}</span>` : ''}${i === g.cur ? `<em class="gs-cur">${ICON.check}当前</em>` : ''}
             <button class="gs-pen" type="button" data-pen="${i}" aria-label="改名">${ICON.pen}</button></div>
           ${lab ? `<div class="gs-name">${esc(lab)}</div><div class="gs-auto">${esc(title)}</div>` : `<div class="gs-name">${esc(title)}</div>`}
           <p>${esc(preview(t)) || '（空）'}</p>
@@ -166,14 +207,22 @@ function openSheet() {
     </div>
     <button class="gs-first" type="button" ${g.cur === 0 ? 'disabled' : ''}>${ICON.back}<span>${g.cur === 0 ? '已在主开场白' : '回到主开场白'}</span></button>
     ${late ? '<div class="gs-note">聊天已经往下进行了，切换只会替换第一条消息</div>' : ''}
+    ${catChips(g)}
     <div class="gs-list">${g.list.map((t, i) => itemHTML(g, t, i)).join('')}</div>
   </div>
 </div>`);
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('open'));
-    const rerender = i => { const gg = greetings(); if (!gg) return; const old = ov.querySelector(`.gs-item[data-i="${i}"]`); if (old) old.replaceWith(el(itemHTML(gg, gg.list[i], i))); };
+    const rerender = i => { const gg = greetings(); if (!gg) return; const old = ov.querySelector(`.gs-item[data-i="${i}"]`); if (old) { const nw = el(itemHTML(gg, gg.list[i], i)); nw.style.display = old.style.display; old.replaceWith(nw); } };
     ov.addEventListener('click', async e => {
         if (e.target === ov || e.target.closest('.gs-close')) return closeSheet();
+        const ct = e.target.closest('.gs-ct');
+        if (ct) {
+            const c = ct.dataset.cat;
+            ov.querySelectorAll('.gs-ct').forEach(x => x.classList.toggle('on', x === ct));
+            ov.querySelectorAll('.gs-item').forEach(it => { it.style.display = c === '*' || it.dataset.cat === c ? '' : 'none'; });
+            return;
+        }
         if (e.target.closest('.gs-edit')) return;
         const pen = e.target.closest('[data-pen]');
         if (pen) {
