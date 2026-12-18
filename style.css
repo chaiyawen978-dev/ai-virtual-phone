@@ -88,3 +88,7 @@
 .gs-ct{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--gs-line);background:#fff;color:#4a4e56;font-size:13px!important;font-weight:550;white-space:nowrap}
 .gs-ct i{font-style:normal;color:var(--gs-sub);font-size:12px;margin-left:2px}
 .gs-ct.on{background:#2b2e34;color:#fff;border-color:#2b2e34}.gs-ct.on i{color:#c9ccd3}
+/* 1.1.1：弹层不再从底下飞上来，原地淡入 */
+.gs-sheet{transform:none!important;opacity:0;transition:opacity .15s ease!important}
+#gs-overlay.open .gs-sheet{opacity:1}
+#gs-overlay,#gs-overlay.open{transition:background .15s!important}

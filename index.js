@@ -1,9 +1,10 @@
 // 开场白切换 · SillyTavern / TauriTavern 前端扩展
 // 列出角色全部开场白（编号 + 自动标题 + 预览），点哪个跳哪个；可给每个开场白改名（按角色保存）。
 const MODULE = 'greetswitch';
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const NAME = '开场白切换';
 const CHANGELOG = [
+    '1.1.1：点开场白时列表直接出现，不再从底下飞上来',
     '1.1.0：开场白里写的标题和分类会自动认出来，比如 <!-- title:第一次在生日大屏上看见你 --> <!-- category: 爱豆 -->',
     '也认：标题/分类 中文写法、全角冒号、写在同一行（title:xx | category:xx）、{{// title:xx}} 这种不显示的注释',
     '有分类时列表上方出现分类标签：全部 / 各个分类 / 未分类，点一下只看这一类',
