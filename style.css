@@ -33,9 +33,9 @@
 .gs-mes-btn{display:inline-flex;align-items:center;gap:5px;margin:8px 0 2px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(200,204,212,.9);background:linear-gradient(180deg,#fff,#eceef2);color:#2b2e34;font-size:12.5px!important;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .gs-mes-btn svg{width:15px;height:15px}.gs-mes-btn:active{transform:scale(.96)}
 /* 弹层 */
-#gs-overlay{position:fixed;inset:0;z-index:100000;background:rgba(30,32,38,0);display:flex;align-items:flex-end;justify-content:center;pointer-events:none;transition:background .25s}
+#gs-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:rgba(30,32,38,0);display:flex;align-items:flex-end;justify-content:center;pointer-events:none;transition:background .25s}
 #gs-overlay.open{background:rgba(30,32,38,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:auto}
-.gs-sheet{width:100%;max-width:520px;max-height:86dvh;background:var(--gs-bg);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.14);display:flex;flex-direction:column;overflow:hidden;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.gs-sheet{width:100%;max-width:520px;max-height:86vh;max-height:86dvh;background:var(--gs-bg);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.14);display:flex;flex-direction:column;overflow:hidden;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
 #gs-overlay.open .gs-sheet{transform:none}
 @media (min-width:700px){#gs-overlay{align-items:center}.gs-sheet{border-radius:22px}}
 .gs-grab{width:38px;height:5px;border-radius:3px;background:#d5d8de;margin:8px auto 0;flex:none}
@@ -56,16 +56,16 @@
 .gs-cur{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11.5px;color:#2b2e34;background:#eceef2;border-radius:999px;padding:2px 8px}.gs-cur svg{width:11px;height:11px}
 .gs-main p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#5b6069;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 /* 更新弹窗 */
-.gs-cl-overlay{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:18px;background:rgba(30,32,38,0);transition:background .2s;pointer-events:none}
+.gs-cl-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483001;display:grid;place-items:center;padding:18px;background:rgba(30,32,38,0);transition:background .2s;pointer-events:none}
 .gs-cl-overlay.open{background:rgba(30,32,38,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:auto}
-.gs-cl{width:100%;max-width:380px;max-height:82dvh;overflow:auto;background:linear-gradient(180deg,#fff 0%,#f4f5f7 100%);border:1px solid #fff;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.2);transform:translateY(12px) scale(.98);opacity:0;transition:.22s}
+.gs-cl{width:100%;max-width:380px;max-height:82vh;max-height:82dvh;overflow:auto;background:linear-gradient(180deg,#fff 0%,#f4f5f7 100%);border:1px solid #fff;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.2);transform:translateY(12px) scale(.98);opacity:0;transition:.22s}
 .gs-cl-overlay.open .gs-cl{transform:none;opacity:1}
 .gs-cl-top{display:flex;align-items:center;justify-content:space-between}
 .gs-cl-badge{font-size:12px;font-weight:650;padding:3px 10px;border-radius:999px;background:#2b2e34;color:#fff}
 .gs-cl h3{margin:12px 0 8px;font-size:18px;font-weight:680;color:var(--gs-text)}
 .gs-cl ul{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:6px}.gs-cl li{font-size:13.5px;color:#3b3e45;line-height:1.5}
 .gs-cl-tip{font-size:12px;color:var(--gs-sub);margin:0 0 12px}
-.gs-toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;z-index:100002;background:rgba(38,40,45,.92);color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;transition:.25s;max-width:88vw}
+.gs-toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;z-index:2147483002;background:rgba(38,40,45,.92);color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;transition:.25s;max-width:88vw}
 .gs-toast.show{transform:translate(-50%,0);opacity:1}
 /* 标签 / 改名 */
 .gs-top{flex-wrap:nowrap}.gs-top .gs-cur{margin-left:auto}
@@ -91,3 +91,5 @@
 /* 1.1.2：弹层不动画，直接出现（沿用 1.1.0 的显示方式，只去掉滑动） */
 .gs-sheet{transition:none!important}
 #gs-overlay{transition:none!important}
+.gs-mes-btn{position:relative;z-index:5;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+#gs-overlay button,.gs-item{touch-action:manipulation}
